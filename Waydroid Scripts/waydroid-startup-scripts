@@ -1,0 +1,22 @@
+#!/bin/bash
+
+#wait for waydroid boot to complete
+while [[ -z $(waydroid shell getprop sys.boot_completed) ]]
+do
+	sleep 1
+done
+
+# This are the commands to execute once Android boot is completed
+
+# this enables all virtual devices including steam virtual keyboard leading do double inputs lookign for alternatives
+#echo add | tee /sys/devices/virtual/input/input*/event*/uevent
+
+DEVICE_NAME="Microsoft X-Box 360 pad 0"
+
+DEVICE_INPUT=$(cat /proc/bus/input/devices | grep "$DEVICE_NAME" -A 4 | grep Sysfs | cut -d"=" -f2) 
+
+DEVICE_EVENT=$(cat /proc/bus/input/devices | grep "$DEVICE_NAME" -A 4 | grep Handlers | cut -d"=" -f2 | cut -d" " -f1)
+
+DEVICE_SYS_PATH=/sys$DEVICE_INPUT/$DEVICE_EVENT'/uevent'
+
+echo add | tee $DEVICE_SYS_PATH
